@@ -290,139 +290,278 @@ add_action( 'rest_api_init', function () {
  * Expects JSON body with at least: pdf (base64), correo, nombre
  */
 function finanmotors_handle_pdf_send( WP_REST_Request $request ) {
-	$params = $request->get_json_params();
+	try {
+			$params = $request->get_json_params();
 
-	// Basic logging helper
-	$upload = wp_upload_dir();
-	$log_file = trailingslashit( $upload['basedir'] ) . 'finanmotors_pdf_log.txt';
-	$log = function( $msg ) use ( $log_file ) {
-		$time = date( 'Y-m-d H:i:s' );
-		error_log( "[finanmotors_pdf] $time - $msg" );
-		@file_put_contents( $log_file, "[$time] $msg\n", FILE_APPEND );
-	};
+			// Prepare basic logging helper early so it can be used in all branches (including file-upload branch)
+			$upload = wp_upload_dir();
+			$log_file = trailingslashit( $upload['basedir'] ) . 'finanmotors_pdf_log.txt';
+			$log = function( $msg ) use ( $log_file ) {
+				$time = date( 'Y-m-d H:i:s' );
+				error_log( "[finanmotors_pdf] $time - $msg" );
+				@file_put_contents( $log_file, "[$time] $msg\n", FILE_APPEND );
+			};
 
-	$log( 'Request received.' );
+			// Initialize variables used later
+			$file_path = '';
+			$written = 0;
+			$client_email = '';
+			$client_name = '';
 
-	// Validate required fields
-	$required = [ 'pdf', 'correo', 'nombre' ];
-	$missing = [];
-	foreach ( $required as $r ) {
-		if ( empty( $params[ $r ] ) ) {
-			$missing[] = $r;
+			// Support multipart/form-data uploads (file field named 'file') to avoid base64 JSON issues.
+		$received_via_file = false;
+		if ( ! empty( $_FILES ) && ! empty( $_FILES['file'] ) && is_uploaded_file( $_FILES['file']['tmp_name'] ) ) {
+			$received_via_file = true;
+			$upload = wp_upload_dir();
+			$dir = trailingslashit( $upload['basedir'] ) . 'finanmotors_pdfs';
+			if ( ! file_exists( $dir ) ) {
+				wp_mkdir_p( $dir );
+			}
+			$filename = 'cotizacion_' . time() . '_' . wp_generate_password( 6, false, false ) . '.pdf';
+			$file_path = trailingslashit( $dir ) . $filename;
+			// Move uploaded file to our uploads folder
+			if ( ! move_uploaded_file( $_FILES['file']['tmp_name'], $file_path ) ) {
+				$log( 'Failed to move uploaded file to: ' . $file_path );
+				return new WP_REST_Response( [ 'success' => false, 'message' => 'Unable to save uploaded file on server' ], 500 );
+			}
+			$written = filesize( $file_path );
+			// Extract fields from POST
+			$client_email = sanitize_email( wp_unslash( $_POST['correo'] ?? '' ) );
+			$client_name = sanitize_text_field( wp_unslash( $_POST['nombre'] ?? '' ) );
+			$marca = isset( $_POST['vehiculo_marca'] ) ? sanitize_text_field( wp_unslash( $_POST['vehiculo_marca'] ) ) : '';
+			$modelo = isset( $_POST['vehiculo_modelo'] ) ? sanitize_text_field( wp_unslash( $_POST['vehiculo_modelo'] ) ) : '';
+			$precio = isset( $_POST['precio_vehiculo'] ) ? sanitize_text_field( wp_unslash( $_POST['precio_vehiculo'] ) ) : '';
+			$tipo_financiacion = isset( $_POST['tipo_financiacion'] ) ? sanitize_text_field( wp_unslash( $_POST['tipo_financiacion'] ) ) : '';
+			$monto_entrada = isset( $_POST['monto_entrada'] ) ? sanitize_text_field( wp_unslash( $_POST['monto_entrada'] ) ) : '';
+			$porcentaje_entrada = isset( $_POST['porcentaje_entrada'] ) ? sanitize_text_field( wp_unslash( $_POST['porcentaje_entrada'] ) ) : '';
+			$log( "Received file upload. Saved to $file_path ({$written} bytes)" );
 		}
+
+        
+		$log( 'Request received.' );
+
+		// Log received param keys (for diagnostics) but not their full values
+		if ( is_array( $params ) ) {
+			$log( 'Params keys: ' . implode( ',', array_keys( $params ) ) );
+		} else {
+			$log( 'Params not an array' );
+		}
+
+		// Capture wp_mail failures for debugging
+		$mail_errors = [];
+		$mail_failed_cb = function( $wp_error ) use ( & $mail_errors, $log ) {
+			$msg = '';
+			if ( is_wp_error( $wp_error ) ) {
+				$msg = $wp_error->get_error_message();
+			} elseif ( is_object( $wp_error ) || is_array( $wp_error ) ) {
+				$msg = print_r( $wp_error, true );
+			} else {
+				$msg = (string) $wp_error;
+			}
+			$mail_errors[] = $msg;
+			$log( 'wp_mail_failed: ' . $msg );
+		};
+		add_action( 'wp_mail_failed', $mail_failed_cb );
+
+		// Capture request size for diagnostics
+		if ( $received_via_file ) {
+			// approximate size from $_POST and uploaded file
+			$request_size = 0;
+			if ( ! empty( $_POST ) ) {
+				$request_size = strlen( wp_json_encode( $_POST ) );
+			}
+			if ( ! empty( $_FILES['file']['size'] ) ) {
+				$request_size += (int) $_FILES['file']['size'];
+			}
+		} else {
+			$request_size = 0;
+			if ( is_array( $params ) ) {
+				$request_size = strlen( wp_json_encode( $params ) );
+			}
+		}
+		$log( 'Approx request payload size (bytes): ' . $request_size );
+
+		if ( ! $received_via_file ) {
+			// JSON/base64 branch: validate required fields
+			$required = [ 'pdf', 'correo', 'nombre' ];
+			$missing = [];
+			foreach ( $required as $r ) {
+				if ( empty( $params[ $r ] ) ) {
+					$missing[] = $r;
+				}
+			}
+			if ( ! empty( $missing ) ) {
+				$msg = 'Missing required fields: ' . implode( ',', $missing );
+				$log( $msg );
+				return new WP_REST_Response( [ 'success' => false, 'message' => $msg ], 400 );
+			}
+
+			$pdf_base64 = $params['pdf'];
+			if ( ! is_string( $pdf_base64 ) ) {
+				$log( 'PDF payload not a string' );
+				return new WP_REST_Response( [ 'success' => false, 'message' => 'Invalid PDF payload' ], 400 );
+			}
+
+			// Check size to avoid memory exhaustion (base64 length). Adjust limit if needed.
+			$max_base64_length = defined( 'FINANMOTORS_PDF_PAYLOAD_LIMIT' ) ? FINANMOTORS_PDF_PAYLOAD_LIMIT : ( 12 * 1024 * 1024 ); // 12 MB base64 default
+			if ( strlen( $pdf_base64 ) > $max_base64_length ) {
+				$log( 'PDF payload too large: ' . strlen( $pdf_base64 ) );
+				return new WP_REST_Response( [ 'success' => false, 'message' => 'PDF too large. Use smaller file or switch to multipart upload.' ], 413 );
+			}
+
+			$client_email = sanitize_email( $params['correo'] );
+			if ( ! is_email( $client_email ) ) {
+				$log( 'Invalid client email: ' . (string) $params['correo'] );
+				return new WP_REST_Response( [ 'success' => false, 'message' => 'Correo inválido' ], 400 );
+			}
+			$client_name = sanitize_text_field( $params['nombre'] );
+
+			// Optional fields
+			$marca = isset( $params['vehiculo_marca'] ) ? sanitize_text_field( $params['vehiculo_marca'] ) : '';
+			$modelo = isset( $params['vehiculo_modelo'] ) ? sanitize_text_field( $params['vehiculo_modelo'] ) : '';
+			$precio = isset( $params['precio_vehiculo'] ) ? sanitize_text_field( $params['precio_vehiculo'] ) : '';
+			$tipo_financiacion = isset( $params['tipo_financiacion'] ) ? sanitize_text_field( $params['tipo_financiacion'] ) : '';
+			$monto_entrada = isset( $params['monto_entrada'] ) ? sanitize_text_field( $params['monto_entrada'] ) : '';
+			$porcentaje_entrada = isset( $params['porcentaje_entrada'] ) ? sanitize_text_field( $params['porcentaje_entrada'] ) : '';
+
+			// Clean data URI prefix if present and remove whitespace
+			if ( strpos( $pdf_base64, 'base64,' ) !== false ) {
+				$pdf_base64 = preg_replace( '/^data:application\/(pdf|octet-stream);base64,/', '', $pdf_base64 );
+				$pdf_base64 = preg_replace( '/^data:.*;base64,/', '', $pdf_base64 );
+			}
+			$pdf_base64 = preg_replace( '/\s+/', '', $pdf_base64 );
+
+			$pdf = base64_decode( $pdf_base64 );
+			if ( $pdf === false ) {
+				$log( 'Failed to base64_decode the PDF.' );
+				return new WP_REST_Response( [ 'success' => false, 'message' => 'Invalid PDF data' ], 400 );
+			}
+
+			// Save temporary PDF file
+			$dir = trailingslashit( $upload['basedir'] ) . 'finanmotors_pdfs';
+			if ( ! file_exists( $dir ) ) {
+				if ( ! wp_mkdir_p( $dir ) ) {
+					$log( 'Failed to create directory: ' . $dir );
+					return new WP_REST_Response( [ 'success' => false, 'message' => 'Unable to create directory on server' ], 500 );
+				}
+			}
+			$filename = 'cotizacion_' . time() . '_' . wp_generate_password( 6, false, false ) . '.pdf';
+			$file_path = trailingslashit( $dir ) . $filename;
+			$written = @file_put_contents( $file_path, $pdf );
+			if ( $written === false ) {
+				$log( "Failed to write PDF to $file_path" );
+				return new WP_REST_Response( [ 'success' => false, 'message' => 'Unable to save PDF on server' ], 500 );
+			}
+			$log( "PDF saved to $file_path ({$written} bytes)" );
+		} else {
+			// received_via_file branch: ensure client email/name are present (extracted earlier)
+			if ( empty( $client_email ) || empty( $client_name ) ) {
+				$log( 'Missing correo/nombre in multipart POST' );
+				return new WP_REST_Response( [ 'success' => false, 'message' => 'Missing correo or nombre in multipart form' ], 400 );
+			}
+		}
+
+		// Prepare email details
+		$company_email = 'contacto@finanmotors.com';
+		$from_email = 'wordpress@finanmotors.com';
+		$from_name = 'Finan Motors';
+
+		$headers = [];
+		$headers[] = 'From: ' . $from_name . ' <' . $from_email . '>';
+		$headers[] = 'Reply-To: ' . $from_name . ' <' . $from_email . '>';
+		$headers[] = 'Content-Type: text/html; charset=UTF-8';
+
+		$subject_company = "Nueva cotización registrada: $client_name";
+		$body_company = '<p>Se ha registrado una nueva cotización.</p>';
+		$body_company .= '<p><strong>Cliente:</strong> ' . esc_html( $client_name ) . ' &lt;' . esc_html( $client_email ) . '&gt;</p>';
+		if ( $marca || $modelo ) {
+			$body_company .= '<p><strong>Vehículo:</strong> ' . esc_html( $marca ) . ' - ' . esc_html( $modelo ) . '</p>';
+		}
+		if ( $precio ) {
+			$body_company .= '<p><strong>Precio referencia:</strong> ' . esc_html( $precio ) . '</p>';
+		}
+		$body_company .= '<p><strong>Tipo financiación:</strong> ' . esc_html( $tipo_financiacion ) . '</p>';
+		$body_company .= '<p><strong>Monto entrada:</strong> ' . esc_html( $monto_entrada ) . '</p>';
+		$body_company .= '<p><strong>Porcentaje entrada:</strong> ' . esc_html( $porcentaje_entrada ) . '</p>';
+
+		// Attachments (only include if file exists)
+		$attachments = [];
+		if ( ! empty( $file_path ) && file_exists( $file_path ) ) {
+			$attachments[] = $file_path;
+		}
+
+		// Send to company
+		$log( "Sending email to company: $company_email" );
+		$sent_company = wp_mail( $company_email, $subject_company, $body_company, $headers, $attachments );
+		$log( 'Company email sent: ' . ( $sent_company ? 'yes' : 'no' ) );
+
+		// Send to client
+		$subject_client = 'Tu cotización en Finan Motors';
+		$body_client = '<p>Hola ' . esc_html( $client_name ) . ',</p>';
+		$body_client .= '<p>Adjuntamos tu cotización. Un asesor se pondrá en contacto contigo pronto.</p>';
+		$body_client .= '<p><strong>Resumen:</strong></p>';
+		if ( $marca || $modelo ) {
+			$body_client .= '<p>' . esc_html( $marca ) . ' - ' . esc_html( $modelo ) . '</p>';
+		}
+		if ( $precio ) {
+			$body_client .= '<p><strong>Precio referencia:</strong> ' . esc_html( $precio ) . '</p>';
+		}
+		$body_client .= '<p>Saludos,<br/>Finan Motors</p>';
+
+		$log( "Sending email to client: $client_email" );
+		$sent_client = wp_mail( $client_email, $subject_client, $body_client, $headers, $attachments );
+		$log( 'Client email sent: ' . ( $sent_client ? 'yes' : 'no' ) );
+
+		// Remove mail_failed listener to avoid leaks
+		remove_action( 'wp_mail_failed', $mail_failed_cb );
+
+		// Optionally remove temporary file after sending to avoid disk fill
+		if ( file_exists( $file_path ) ) {
+			@unlink( $file_path );
+			$log( "Temporary file deleted: $file_path" );
+		}
+
+		// Build response
+		$response = [
+			'success' => ( $sent_company || $sent_client ),
+			'sent_company' => (bool) $sent_company,
+			'sent_client' => (bool) $sent_client,
+			'message' => '',
+			'debug' => [
+				'pdf_saved_path' => isset( $file_path ) ? $file_path : null,
+				'pdf_bytes' => isset( $written ) ? (int) $written : null,
+				'attachments' => isset( $attachments ) ? $attachments : [],
+				'headers' => isset( $headers ) ? $headers : [],
+				'request_size_bytes' => $request_size,
+				'mail_errors' => $mail_errors,
+				'php_last_error' => error_get_last(),
+			],
+		];
+		if ( ! $sent_company && ! $sent_client ) {
+			$response['message'] = 'No se pudo enviar ninguno de los correos.';
+			$log( 'Neither email sent successfully.' );
+			return new WP_REST_Response( $response, 500 );
+		}
+
+		$response['message'] = 'Correo(s) enviado(s) correctamente.';
+		$log( 'Handler finished successfully.' );
+		return new WP_REST_Response( $response, 200 );
+	} catch ( Throwable $e ) {
+		// Catch any unexpected error, log details and return generic message
+		$upload = wp_upload_dir();
+		$log_file = trailingslashit( $upload['basedir'] ) . 'finanmotors_pdf_log.txt';
+		$time = date( 'Y-m-d H:i:s' );
+		error_log( "[finanmotors_pdf] $time - Exception: " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine() );
+		@file_put_contents( $log_file, "[$time] Exception: " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine() . "\n", FILE_APPEND );
+		// Return more details for debugging (remove or reduce in production)
+		$last_error = error_get_last();
+		$trace = $e->getTraceAsString();
+		$trace_short = substr( $trace, 0, 1000 );
+		return new WP_REST_Response( [
+			'success' => false,
+			'message' => 'Server error - check logs',
+			'exception' => [ 'message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine(), 'trace' => $trace_short ],
+			'php_last_error' => $last_error,
+		], 500 );
 	}
-	if ( ! empty( $missing ) ) {
-		$msg = 'Missing required fields: ' . implode( ',', $missing );
-		$log( $msg );
-		return new WP_REST_Response( [ 'success' => false, 'message' => $msg ], 400 );
-	}
-
-	$pdf_base64 = $params['pdf'];
-	$client_email = sanitize_email( $params['correo'] );
-	$client_name = sanitize_text_field( $params['nombre'] );
-
-	// Optional fields
-	$marca = isset( $params['vehiculo_marca'] ) ? sanitize_text_field( $params['vehiculo_marca'] ) : '';
-	$modelo = isset( $params['vehiculo_modelo'] ) ? sanitize_text_field( $params['vehiculo_modelo'] ) : '';
-	$precio = isset( $params['precio_vehiculo'] ) ? sanitize_text_field( $params['precio_vehiculo'] ) : '';
-	$tipo_financiacion = isset( $params['tipo_financiacion'] ) ? sanitize_text_field( $params['tipo_financiacion'] ) : '';
-	$monto_entrada = isset( $params['monto_entrada'] ) ? sanitize_text_field( $params['monto_entrada'] ) : '';
-	$porcentaje_entrada = isset( $params['porcentaje_entrada'] ) ? sanitize_text_field( $params['porcentaje_entrada'] ) : '';
-
-	// Clean data URI prefix if present
-	if ( strpos( $pdf_base64, 'base64,' ) !== false ) {
-		$pdf_base64 = preg_replace( '/^data:application\/(pdf|octet-stream);base64,/', '', $pdf_base64 );
-		$pdf_base64 = preg_replace( '/^data:.*;base64,/', '', $pdf_base64 );
-	}
-
-	$pdf = base64_decode( $pdf_base64 );
-	if ( $pdf === false ) {
-		$log( 'Failed to base64_decode the PDF.' );
-		return new WP_REST_Response( [ 'success' => false, 'message' => 'Invalid PDF data' ], 400 );
-	}
-
-	// Save temporary PDF file
-	$dir = trailingslashit( $upload['basedir'] ) . 'finanmotors_pdfs';
-	if ( ! file_exists( $dir ) ) {
-		wp_mkdir_p( $dir );
-	}
-	$filename = 'cotizacion_' . time() . '_' . wp_generate_password( 6, false, false ) . '.pdf';
-	$file_path = trailingslashit( $dir ) . $filename;
-	$written = @file_put_contents( $file_path, $pdf );
-	if ( $written === false ) {
-		$log( "Failed to write PDF to $file_path" );
-		return new WP_REST_Response( [ 'success' => false, 'message' => 'Unable to save PDF on server' ], 500 );
-	}
-	$log( "PDF saved to $file_path ({$written} bytes)" );
-
-	// Prepare email details
-	$company_email = 'contacto@finanmotors.com';
-	$from_email = 'wordpress@finanmotors.com';
-	$from_name = 'Finan Motors';
-
-	$headers = [];
-	$headers[] = 'From: ' . $from_name . ' <' . $from_email . '>';
-	$headers[] = 'Reply-To: ' . $from_name . ' <' . $from_email . '>';
-	$headers[] = 'Content-Type: text/html; charset=UTF-8';
-
-	$subject_company = "Nueva cotización registrada: $client_name";
-	$body_company = '<p>Se ha registrado una nueva cotización.</p>';
-	$body_company .= '<p><strong>Cliente:</strong> ' . esc_html( $client_name ) . ' &lt;' . esc_html( $client_email ) . '&gt;</p>';
-	if ( $marca || $modelo ) {
-		$body_company .= '<p><strong>Vehículo:</strong> ' . esc_html( $marca ) . ' - ' . esc_html( $modelo ) . '</p>';
-	}
-	if ( $precio ) {
-		$body_company .= '<p><strong>Precio referencia:</strong> ' . esc_html( $precio ) . '</p>';
-	}
-	$body_company .= '<p><strong>Tipo financiación:</strong> ' . esc_html( $tipo_financiacion ) . '</p>';
-	$body_company .= '<p><strong>Monto entrada:</strong> ' . esc_html( $monto_entrada ) . '</p>';
-	$body_company .= '<p><strong>Porcentaje entrada:</strong> ' . esc_html( $porcentaje_entrada ) . '</p>';
-
-	// Attachments
-	$attachments = [ $file_path ];
-
-	// Send to company
-	$log( "Sending email to company: $company_email" );
-	$sent_company = wp_mail( $company_email, $subject_company, $body_company, $headers, $attachments );
-	$log( 'Company email sent: ' . ( $sent_company ? 'yes' : 'no' ) );
-
-	// Send to client
-	$subject_client = 'Tu cotización en Finan Motors';
-	$body_client = '<p>Hola ' . esc_html( $client_name ) . ',</p>';
-	$body_client .= '<p>Adjuntamos tu cotización. Un asesor se pondrá en contacto contigo pronto.</p>';
-	$body_client .= '<p><strong>Resumen:</strong></p>';
-	if ( $marca || $modelo ) {
-		$body_client .= '<p>' . esc_html( $marca ) . ' - ' . esc_html( $modelo ) . '</p>';
-	}
-	if ( $precio ) {
-		$body_client .= '<p><strong>Precio referencia:</strong> ' . esc_html( $precio ) . '</p>';
-	}
-	$body_client .= '<p>Saludos,<br/>Finan Motors</p>';
-
-	$log( "Sending email to client: $client_email" );
-	$sent_client = wp_mail( $client_email, $subject_client, $body_client, $headers, $attachments );
-	$log( 'Client email sent: ' . ( $sent_client ? 'yes' : 'no' ) );
-
-	// Optionally remove temporary file after sending to avoid disk fill
-	if ( file_exists( $file_path ) ) {
-		@unlink( $file_path );
-		$log( "Temporary file deleted: $file_path" );
-	}
-
-	// Build response
-	$response = [
-		'success' => ( $sent_company || $sent_client ),
-		'sent_company' => (bool) $sent_company,
-		'sent_client' => (bool) $sent_client,
-		'message' => '',
-	];
-	if ( ! $sent_company && ! $sent_client ) {
-		$response['message'] = 'No se pudo enviar ninguno de los correos.';
-		$log( 'Neither email sent successfully.' );
-		return new WP_REST_Response( $response, 500 );
-	}
-
-	$response['message'] = 'Correo(s) enviado(s) correctamente.';
-	$log( 'Handler finished successfully.' );
-	return new WP_REST_Response( $response, 200 );
 }
