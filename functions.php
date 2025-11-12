@@ -9,7 +9,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'HELLO_ELEMENTOR_VERSION', '3.1.0' );
+define( 'HELLO_ELEMENTOR_VERSION', '3.4.3' );
+define( 'EHP_THEME_SLUG', 'hello-elementor' );
+
+define( 'HELLO_THEME_PATH', get_template_directory() );
+define( 'HELLO_THEME_URL', get_template_directory_uri() );
+define( 'HELLO_THEME_ASSETS_PATH', HELLO_THEME_PATH . '/assets/' );
+define( 'HELLO_THEME_ASSETS_URL', HELLO_THEME_URL . '/assets/' );
+define( 'HELLO_THEME_SCRIPTS_PATH', HELLO_THEME_ASSETS_PATH . 'js/' );
+define( 'HELLO_THEME_SCRIPTS_URL', HELLO_THEME_ASSETS_URL . 'js/' );
+define( 'HELLO_THEME_STYLE_PATH', HELLO_THEME_ASSETS_PATH . 'css/' );
+define( 'HELLO_THEME_STYLE_URL', HELLO_THEME_ASSETS_URL . 'css/' );
+define( 'HELLO_THEME_IMAGES_PATH', HELLO_THEME_ASSETS_PATH . 'images/' );
+define( 'HELLO_THEME_IMAGES_URL', HELLO_THEME_ASSETS_URL . 'images/' );
 
 if ( ! isset( $content_width ) ) {
 	$content_width = 800; // Pixels.
@@ -60,16 +72,14 @@ if ( ! function_exists( 'hello_elementor_setup' ) ) {
 					'flex-width'  => true,
 				]
 			);
-
-			/*
-			 * Editor Style.
-			 */
-			add_editor_style( 'classic-editor.css' );
-
-			/*
-			 * Gutenberg wide images.
-			 */
 			add_theme_support( 'align-wide' );
+			add_theme_support( 'responsive-embeds' );
+
+			/*
+			 * Editor Styles
+			 */
+			add_theme_support( 'editor-styles' );
+			add_editor_style( 'editor-styles.css' );
 
 			/*
 			 * WooCommerce.
@@ -206,11 +216,6 @@ if ( ! function_exists( 'hello_elementor_add_description_meta_tag' ) ) {
 }
 add_action( 'wp_head', 'hello_elementor_add_description_meta_tag' );
 
-// Admin notice
-if ( is_admin() ) {
-	require get_template_directory() . '/includes/admin-functions.php';
-}
-
 // Settings page
 require get_template_directory() . '/includes/settings-functions.php';
 
@@ -264,103 +269,160 @@ if ( ! function_exists( 'hello_elementor_body_open' ) ) {
 	}
 }
 
-// Cambiar el nombre del remitente de los correos
-add_filter( 'wp_mail_from_name', 'custom_wp_mail_from_name' );
-function custom_wp_mail_from_name( $original_email_from ) {
-    return 'FINANMOTORS S.A';
+require HELLO_THEME_PATH . '/theme.php';
+
+HelloTheme\Theme::instance();
+
+/**
+ * Register REST endpoint to receive PDF and send emails.
+ * Endpoint: /wp-json/pdf/v1/send
+ */
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'pdf/v1', '/send', [
+		'methods'  => 'POST',
+		'callback' => 'finanmotors_handle_pdf_send',
+		'permission_callback' => '__return_true',
+	] );
+} );
+
+/**
+ * Handle incoming PDF send requests.
+ * Expects JSON body with at least: pdf (base64), correo, nombre
+ */
+function finanmotors_handle_pdf_send( WP_REST_Request $request ) {
+	$params = $request->get_json_params();
+
+	// Basic logging helper
+	$upload = wp_upload_dir();
+	$log_file = trailingslashit( $upload['basedir'] ) . 'finanmotors_pdf_log.txt';
+	$log = function( $msg ) use ( $log_file ) {
+		$time = date( 'Y-m-d H:i:s' );
+		error_log( "[finanmotors_pdf] $time - $msg" );
+		@file_put_contents( $log_file, "[$time] $msg\n", FILE_APPEND );
+	};
+
+	$log( 'Request received.' );
+
+	// Validate required fields
+	$required = [ 'pdf', 'correo', 'nombre' ];
+	$missing = [];
+	foreach ( $required as $r ) {
+		if ( empty( $params[ $r ] ) ) {
+			$missing[] = $r;
+		}
+	}
+	if ( ! empty( $missing ) ) {
+		$msg = 'Missing required fields: ' . implode( ',', $missing );
+		$log( $msg );
+		return new WP_REST_Response( [ 'success' => false, 'message' => $msg ], 400 );
+	}
+
+	$pdf_base64 = $params['pdf'];
+	$client_email = sanitize_email( $params['correo'] );
+	$client_name = sanitize_text_field( $params['nombre'] );
+
+	// Optional fields
+	$marca = isset( $params['vehiculo_marca'] ) ? sanitize_text_field( $params['vehiculo_marca'] ) : '';
+	$modelo = isset( $params['vehiculo_modelo'] ) ? sanitize_text_field( $params['vehiculo_modelo'] ) : '';
+	$precio = isset( $params['precio_vehiculo'] ) ? sanitize_text_field( $params['precio_vehiculo'] ) : '';
+	$tipo_financiacion = isset( $params['tipo_financiacion'] ) ? sanitize_text_field( $params['tipo_financiacion'] ) : '';
+	$monto_entrada = isset( $params['monto_entrada'] ) ? sanitize_text_field( $params['monto_entrada'] ) : '';
+	$porcentaje_entrada = isset( $params['porcentaje_entrada'] ) ? sanitize_text_field( $params['porcentaje_entrada'] ) : '';
+
+	// Clean data URI prefix if present
+	if ( strpos( $pdf_base64, 'base64,' ) !== false ) {
+		$pdf_base64 = preg_replace( '/^data:application\/(pdf|octet-stream);base64,/', '', $pdf_base64 );
+		$pdf_base64 = preg_replace( '/^data:.*;base64,/', '', $pdf_base64 );
+	}
+
+	$pdf = base64_decode( $pdf_base64 );
+	if ( $pdf === false ) {
+		$log( 'Failed to base64_decode the PDF.' );
+		return new WP_REST_Response( [ 'success' => false, 'message' => 'Invalid PDF data' ], 400 );
+	}
+
+	// Save temporary PDF file
+	$dir = trailingslashit( $upload['basedir'] ) . 'finanmotors_pdfs';
+	if ( ! file_exists( $dir ) ) {
+		wp_mkdir_p( $dir );
+	}
+	$filename = 'cotizacion_' . time() . '_' . wp_generate_password( 6, false, false ) . '.pdf';
+	$file_path = trailingslashit( $dir ) . $filename;
+	$written = @file_put_contents( $file_path, $pdf );
+	if ( $written === false ) {
+		$log( "Failed to write PDF to $file_path" );
+		return new WP_REST_Response( [ 'success' => false, 'message' => 'Unable to save PDF on server' ], 500 );
+	}
+	$log( "PDF saved to $file_path ({$written} bytes)" );
+
+	// Prepare email details
+	$company_email = 'contacto@finanmotors.com';
+	$from_email = 'wordpress@finanmotors.com';
+	$from_name = 'Finan Motors';
+
+	$headers = [];
+	$headers[] = 'From: ' . $from_name . ' <' . $from_email . '>';
+	$headers[] = 'Reply-To: ' . $from_name . ' <' . $from_email . '>';
+	$headers[] = 'Content-Type: text/html; charset=UTF-8';
+
+	$subject_company = "Nueva cotización registrada: $client_name";
+	$body_company = '<p>Se ha registrado una nueva cotización.</p>';
+	$body_company .= '<p><strong>Cliente:</strong> ' . esc_html( $client_name ) . ' &lt;' . esc_html( $client_email ) . '&gt;</p>';
+	if ( $marca || $modelo ) {
+		$body_company .= '<p><strong>Vehículo:</strong> ' . esc_html( $marca ) . ' - ' . esc_html( $modelo ) . '</p>';
+	}
+	if ( $precio ) {
+		$body_company .= '<p><strong>Precio referencia:</strong> ' . esc_html( $precio ) . '</p>';
+	}
+	$body_company .= '<p><strong>Tipo financiación:</strong> ' . esc_html( $tipo_financiacion ) . '</p>';
+	$body_company .= '<p><strong>Monto entrada:</strong> ' . esc_html( $monto_entrada ) . '</p>';
+	$body_company .= '<p><strong>Porcentaje entrada:</strong> ' . esc_html( $porcentaje_entrada ) . '</p>';
+
+	// Attachments
+	$attachments = [ $file_path ];
+
+	// Send to company
+	$log( "Sending email to company: $company_email" );
+	$sent_company = wp_mail( $company_email, $subject_company, $body_company, $headers, $attachments );
+	$log( 'Company email sent: ' . ( $sent_company ? 'yes' : 'no' ) );
+
+	// Send to client
+	$subject_client = 'Tu cotización en Finan Motors';
+	$body_client = '<p>Hola ' . esc_html( $client_name ) . ',</p>';
+	$body_client .= '<p>Adjuntamos tu cotización. Un asesor se pondrá en contacto contigo pronto.</p>';
+	$body_client .= '<p><strong>Resumen:</strong></p>';
+	if ( $marca || $modelo ) {
+		$body_client .= '<p>' . esc_html( $marca ) . ' - ' . esc_html( $modelo ) . '</p>';
+	}
+	if ( $precio ) {
+		$body_client .= '<p><strong>Precio referencia:</strong> ' . esc_html( $precio ) . '</p>';
+	}
+	$body_client .= '<p>Saludos,<br/>Finan Motors</p>';
+
+	$log( "Sending email to client: $client_email" );
+	$sent_client = wp_mail( $client_email, $subject_client, $body_client, $headers, $attachments );
+	$log( 'Client email sent: ' . ( $sent_client ? 'yes' : 'no' ) );
+
+	// Optionally remove temporary file after sending to avoid disk fill
+	if ( file_exists( $file_path ) ) {
+		@unlink( $file_path );
+		$log( "Temporary file deleted: $file_path" );
+	}
+
+	// Build response
+	$response = [
+		'success' => ( $sent_company || $sent_client ),
+		'sent_company' => (bool) $sent_company,
+		'sent_client' => (bool) $sent_client,
+		'message' => '',
+	];
+	if ( ! $sent_company && ! $sent_client ) {
+		$response['message'] = 'No se pudo enviar ninguno de los correos.';
+		$log( 'Neither email sent successfully.' );
+		return new WP_REST_Response( $response, 500 );
+	}
+
+	$response['message'] = 'Correo(s) enviado(s) correctamente.';
+	$log( 'Handler finished successfully.' );
+	return new WP_REST_Response( $response, 200 );
 }
-
-
-//----------------------
-add_action('rest_api_init', function () {
-    register_rest_route('pdf/v1', '/send', array(
-        'methods' => 'POST',
-        'callback' => 'send_pdf_email',
-        'permission_callback' => '__return_true', // Mejora con lógica si se necesita
-    ));
-});
-
-function send_pdf_email($request) {
-    $data = $request->get_json_params();
-
-    // Sanitización de los datos recibidos
-    $pdfBase64 = $data['pdf'] ?? '';
-    $user_email = sanitize_email($data['correo'] ?? '');
-    $user_name = sanitize_text_field($data['nombre'] ?? '');
-
-    // Verificación de campos obligatorios
-    if (empty($pdfBase64) || empty($user_email) || empty($user_name)) {
-        return rest_ensure_response([
-            'success' => false,
-            'message' => 'Faltan datos obligatorios para procesar la solicitud.'
-        ]);
-    }
-
-    // Validación adicional del correo
-    if (!is_email($user_email)) {
-        return rest_ensure_response([
-            'success' => false,
-            'message' => 'El correo ingresado no es válido.'
-        ]);
-    }
-
-    // Tu correo como dueño de la página
-    $owner_email = 'contacto@finanmotors.com';
-
-    // Generar un nombre único para el archivo
-    $upload_dir = wp_upload_dir();
-    $unique_id = uniqid('cotizacion_', true); // Nombre único
-    $file_path = $upload_dir['basedir'] . "/{$unique_id}.pdf";
-
-    // Convertir Base64 a archivo PDF y verificar errores
-    $decoded_pdf = base64_decode($pdfBase64);
-    if ($decoded_pdf === false) {
-        return rest_ensure_response([
-            'success' => false,
-            'message' => 'El archivo PDF no pudo ser decodificado correctamente.'
-        ]);
-    }
-
-    if (file_put_contents($file_path, $decoded_pdf) === false) {
-        return rest_ensure_response([
-            'success' => false,
-            'message' => 'Hubo un error al guardar el archivo PDF.'
-        ]);
-    }
-
-    // Configurar detalles del correo para el usuario
-    $subject_user = "Tu cotización vehicular";
-    $message_user = "Hola $user_name,\n\nGracias por cotizar en nuestra página. Adjunto encontrarás tu cotización vehicular.\n\nSaludos,\nFinanmotors S.A.";
-
-    // Configurar detalles del correo para el dueño
-    $subject_owner = "Nuevo usuario interesado en la cotización vehicular";
-    $message_owner = "Un nuevo usuario ha ingresado sus datos en la página.\n\nNombre: $user_name\nCorreo: $user_email\n\nSe adjunta el PDF de la cotización.";
-
-    $headers = array('Content-Type: text/html; charset=UTF-8');
-    $attachments = array($file_path);
-
-    // Enviar el correo al usuario
-    $user_mail_sent = wp_mail($user_email, $subject_user, $message_user, $headers, $attachments);
-
-    // Enviar el correo al dueño
-    $owner_mail_sent = wp_mail($owner_email, $subject_owner, $message_owner, $headers, $attachments);
-
-    // Limpiar el archivo después de enviarlo
-    if (file_exists($file_path)) {
-        unlink($file_path);
-    }
-
-    // Verificar si ambos correos se enviaron correctamente
-    if ($user_mail_sent && $owner_mail_sent) {
-        return rest_ensure_response([
-            'success' => true,
-            'message' => 'Correo enviado correctamente al usuario y al dueño.'
-        ]);
-    } else {
-        return rest_ensure_response([
-            'success' => false,
-            'message' => 'Hubo un problema al enviar uno o ambos correos.'
-        ]);
-    }
-}
-

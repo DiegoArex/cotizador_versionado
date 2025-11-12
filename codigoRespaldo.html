@@ -17,14 +17,12 @@
 
 <body>
   <div class="contianer" id="container">
-    <!--seccion Inicial de AUTOS, SUVS, CAMIONETAS, CAMIONES-->
+    <!--seccion de AUTOS, SUVS, CAMIONETAS, CAMIONES-->
     <section class="cotizador">
-      <p id="texto-vehicular" class="texto-vehicular">
-        ¿Qué tipo de <span class="highlight">vehículo</span> deseas?
-      </p>
+      
       <div class="vehicle-types">
         <div class="vehicle" id="selector_autos">
-          <!--IMAGENES DE BASE YA DIMENSIONADAS, SERIA DE VER IMAGENES PROPIAS DE ESTA SECCION-->
+         
           <img src="https://finanmotors.com/wp-content/uploads/2024/11/auto_base.png" alt="Autos" />
           <p>Autos</p>
         </div>
@@ -45,12 +43,7 @@
         </div>
       </div>
     </section>
-
-    <!--SECCIONES INDEPENDIENTES-->
-
     <!--AUTOS-->
-
-    <!-- Sección oculta que aparecerá al seleccionar Autos -->
     <section class="detalle-vehiculo" id="detalle-vehiculo-autos" style="display: none">
 
       <div class="vehiculo-container">
@@ -58,7 +51,7 @@
         <div class="vehiculo-imagen">
           <img id="auto-imagen" src="https://finanmotors.com/wp-content/uploads/2025/03/carroCubierto.png"
             alt="Imagen del auto seleccionado" />
-          <p id="auto-precio" style="font-weight: bold; margin-top: 10px"></p>
+          <p id="auto-precio" style="font-weight: bold; font-size: 1.2em; margin-top: 10px"></p>
         </div>
         <!-- Columna derecha: Selectores de marca y modelo -->
         <div class="vehiculo-selectores-container" id="vehiculo-selectores-container">
@@ -69,26 +62,26 @@
             <label class="marca" for="marca" style="display: none">Marca:</label>
             <select id="marca">
               <option value="">Selecciona una marca</option>
-              <option value="chevrolet">Chevrolet</option>
-              <option value="KIA">Kia Motors</option>
-              <option value="hunday">Hyundai</option>
-              <option value="Great Wall">Great Wall</option>
-              <option value="Volkswagen">Volkswagen</option>
-              <option value="Chery">Chery</option>
-              <option value="toyota">Toyota</option>
-              <option value="peugeot">Peugeot</option>
-              <option value="honda">Honda</option>
-              <option value="Renault">Renault</option>
+              <option value="BYD">Byd</option>
               <option value="Changan">Changan</option>
-              <option value="skoda">Skoda</option>
-              <option value="ford">Ford</option>
-              <option value="souteast">Soueast</option>
-              <option value="Mazda">Mazda</option>
-              <option value="NISSAN">Nissan</option>
+              <option value="Chery">Chery</option>
+              <option value="chevrolet">Chevrolet</option>
               <option value="CITROEN">Citröen</option>
               <option value="FIAT">Fiat</option>
-              <option value="BYD">Byd</option>
+              <option value="ford">Ford</option>
+              <option value="Great Wall">Great Wall</option>
+              <option value="honda">Honda</option>
+              <option value="hyundai">Hyundai</option>
               <option value="JAC MOTORS">Jac Motors</option>
+              <option value="KIA">Kia Motors</option>
+              <option value="Mazda">Mazda</option>
+              <option value="NISSAN">Nissan</option>
+              <option value="peugeot">Peugeot</option>
+              <option value="Renault">Renault</option>
+              <option value="skoda">Skoda</option>
+              <option value="soueast">Soueast</option>
+              <option value="toyota">Toyota</option>
+              <option value="Volkswagen">Volkswagen</option>
             </select>
 
             <label class="modelo" for="modelo" style="display: none">Modelo: </label>
@@ -98,11 +91,11 @@
 
             <!-- Botón de Continuar -->
             <button class="continuar" id="continuar" style="display: none">
-              Continuar
+              CONTINUAR
             </button>
           </div>
 
-          <!-- Nueva Sección con los botones "Con Entrada" y "Sin Entrada" (inicialmente oculta) -->
+          <!-- Nueva Sección con los botones "Con Entrada" y "Sin Entrada"  -->
           <div class="opciones-botones" id="opciones-vehiculo" style="display: none">
             <p class="titulo_marca_modelo">¿Cómo deseas pagar tu vehículo?</p>
             <button id="con-entrada">CON ENTRADA</button>
@@ -249,16 +242,16 @@
             </select>
 
             <div>
-              <p class="precio_mensual" style=" font-size: 20px;">
-                Precio Mensual: $ <span id="resultadoPrecio"></span>
+              <p class="precio_mensual" style=" font-size: 15px;">
+                Precio mensual: $ <span id="resultadoPrecio"></span>
               </p>
-              <p class="inscripcion" style=" font-size: 20px;">
+              <p class="inscripcion" style=" font-size: 15px;">
                 Inscripción: $ <span id="resultadoInscripcion"></span>
               </p>
             </div>
 
             <!-- Botón de Continuar -->
-            <button id="continuar-con-entrada">Continuar</button>
+            <button id="continuar-con-entrada">CONTINUAR</button>
           </div>
         </div>
       </div>
@@ -290,7 +283,7 @@
             <select class="pop-input" id="provincia" name="provincia" placeholder="provincia">
               <option value="">Seleccione una Provincia</option>
               <option value="Azuay">Azuay</option>
-              <option value="Bolivar">Bolívar</option>
+              <option value="Bolívar">Bolívar</option>
               <option value="Cañar">Cañar</option>
               <option value="Carchi">Carchi</option>
               <option value="Chimborazo">Chimborazo</option>
@@ -300,17 +293,18 @@
               <option value="Guayas">Guayas</option>
               <option value="Imbabura">Imbabura</option>
               <option value="Loja">Loja</option>
-              <option value="Los_Rios">Los Ríos</option>
+              <option value="Los_Ríos">Los Ríos</option>
               <option value="Manabí">Manabí</option>
               <option value="Morona_Santiago">Morona Santiago</option>
               <option value="Napo">Napo</option>
               <option value="Orellana">Orellana</option>
+              <option value="Pastaza">Pastaza</option>
               <option value="Pichincha">Pichincha</option>
+              <option value="Santa_Elena">Santa Elena</option>
               <option value="Santo_Domingo">Santo Domingo</option>
-              <option value="Sucumbios">Sucumbíos</option>
+              <option value="Sucumbíos">Sucumbíos</option>
               <option value="Tungurahua">Tungurahua</option>
-              <option value="Zamora_Chinchipe">Zamora Chinchipe</option>
-
+              <option value="Zamora_Chinchipe">Zamora Chinchipe
             </select>
 
             <label for="agencia"></label>
@@ -438,7 +432,9 @@
               <option value="Morona_Santiago">Morona Santiago</option>
               <option value="Napo">Napo</option>
               <option value="Orellana">Orellana</option>
+              <option value="Pastaza">Pastaza</option>
               <option value="Pichincha">Pichincha</option>
+              <option value="Santa_Elena">Santa Elena</option>
               <option value="Santo_Domingo">Santo Domingo</option>
               <option value="Sucumbíos">Sucumbíos</option>
               <option value="Tungurahua">Tungurahua</option>
@@ -476,12 +472,15 @@
               los términos y condiciones</a>
           </label>
         </div>
-        <div style="text-align: center; margin-top: 20px">
+        
+      
+              <div style="text-align: center; margin-top: 20px">
           <button class="boton-cotizar" id="boton-cotizarSN">COTIZAR</button>
           <button class="boton-cotizar" id="boton-cotizar-otroSN">
             COTIZAR OTRO
           </button>
-        </div>
+        </div> 
+    
       </div>
     </div>
 
@@ -506,32 +505,31 @@
             <label class="marca" for="marca-suvs" style="display: none">Marca:</label>
             <select id="marca-suvs">
               <option value="">Selecciona una marca</option>
-              <option value="chevrolet">Chevrolet</option>
-              <option value="KIA">Kia Motors</option>
-              <option value="hunday">Hyundai</option>
-              <option value="Great Wall">Great Wall</option>
-              <option value="Volkswagen">Volkswagen</option>
-              <option value="Chery">Chery</option>
-              <option value="toyota">Toyota</option>
-              <option value="peugeot">Peugeot</option>
-              <option value="honda">Honda</option>
-              <option value="Renault">Renault</option>
+              <option value="BYD">Byd</option>
               <option value="Changan">Changan</option>
-              <option value="skoda">Skoda</option>
-              <option value="ford">Ford</option>
-              <option value="souteast">Soueast</option>
-              <option value="dongfeng">DongFeng</option>
-              <option value="foton">Foton</option>
-              <option value="SINOTRUK">Sinotruk</option>
-              <option value="Mazda">Mazda</option>
-              <option value="NISSAN">Nissan</option>
+              <option value="Chery">Chery</option>
+              <option value="chevrolet">Chevrolet</option>
               <option value="CITROEN">Citröen</option>
               <option value="DFSK">Dfsk</option>
+              <option value="dongfeng">DongFeng</option>
               <option value="FIAT">Fiat</option>
-              <option value="BYD">Byd</option>
-              <option value="SWM">Swm</option>
-              <option value="MITSUBISHI">Mitsubishi</option>
+              <option value="ford">Ford</option>
+              <option value="Great Wall">Great Wall</option>
+              <option value="honda">Honda</option>
+              <option value="hyundai">Hyundai</option>
               <option value="JAC MOTORS">Jac Motors</option>
+              <option value="KIA">Kia Motors</option>
+              <option value="Mazda">Mazda</option>
+              <option value="MITSUBISHI">Mitsubishi</option>
+              <option value="NISSAN">Nissan</option>
+              <option value="peugeot">Peugeot</option>
+              <option value="Renault">Renault</option>
+              <option value="SINOTRUK">Sinotruk</option>
+              <option value="skoda">Skoda</option>
+              <option value="soueast">Soueast</option>
+              <option value="SWM">Swm</option>
+              <option value="toyota">Toyota</option>
+              <option value="Volkswagen">Volkswagen</option>
             </select>
 
             <label class="modelo" for="modelo-suvs" style="display: none">Modelo:</label>
@@ -541,7 +539,7 @@
 
             <!-- Botón de Continuar -->
             <button class="continuar" id="continuar-suvs" style="display: none">
-              Continuar
+              CONTINUAR
             </button>
           </div>
 
@@ -679,16 +677,16 @@
             </select>
 
             <div>
-              <p class="precio_mensual" style=" font-size: 20px;">
-                Precio Mensual: $ <span id="resultadoPrecio-suvs"></span>
+              <p class="precio_mensual" style=" font-size: 15px;">
+                Precio mensual: $ <span id="resultadoPrecio-suvs"></span>
               </p>
-              <p class="inscripcion" style=" font-size: 20px;">
+              <p class="inscripcion" style=" font-size: 15px;">
                 Inscripción: $ <span id="resultadoInscripcion-suvs"></span>
               </p>
             </div>
 
             <!-- Botón de Continuar -->
-            <button id="continuar-con-entrada-suvs">Continuar</button>
+            <button id="continuar-con-entrada-suvs">CONTINUAR</button>
           </div>
         </div>
       </div>
@@ -715,19 +713,19 @@
             <label class="marca" for="marca-camionetas" style="display: none">Marca:</label>
             <select id="marca-camionetas">
               <option value="">Selecciona una marca</option>
-              <option value="chevrolet">Chevrolet</option>
-              <option value="Great Wall">Great Wall</option>
-              <option value="Volkswagen">Volkswagen</option>
-              <option value="toyota">Toyota</option>
-              <option value="peugeot">Peugeot</option>
               <option value="Changan">Changan</option>
+              <option value="chevrolet">Chevrolet</option>
+              <option value="dongfeng">DongFeng</option>
               <option value="ford">Ford</option>
               <option value="foton">Foton</option>
-              <option value="SINOTRUK">Sinotruk</option>
-              <option value="Mazda">Mazda</option>
-              <option value="NISSAN">Nissan</option>
-              <option value="MITSUBISHI">Mitsubishi</option>
+              <option value="Great Wall">Great Wall</option>
               <option value="JAC MOTORS">Jac Motors</option>
+              <option value="Mazda">Mazda</option>
+              <option value="MITSUBISHI">Mitsubishi</option>
+              <option value="NISSAN">Nissan</option>
+              <option value="peugeot">Peugeot</option>
+              <option value="toyota">Toyota</option>
+              <option value="Volkswagen">Volkswagen</option>
             </select>
 
             <label class="modelo" for="modelo-camionetas" style="display: none">Modelo:</label>
@@ -737,7 +735,7 @@
 
             <!-- Botón de Continuar -->
             <button class="continuar" id="continuar-camionetas" style="display: none">
-              Continuar
+              CONTINUAR
             </button>
           </div>
 
@@ -875,17 +873,17 @@
             </select>
 
             <div>
-              <p class="precio_mensual" style=" font-size: 20px;">
-                Precio Mensual: $ <span id="resultadoPrecio-camionetas"></span>
+              <p class="precio_mensual" style=" font-size: 15px;">
+                Precio mensual: $ <span id="resultadoPrecio-camionetas"></span>
               </p>
-              <p class="inscripcion" style=" font-size: 20px;">
+              <p class="inscripcion" style=" font-size: 15px;">
                 Inscripción: $
                 <span id="resultadoInscripcion-camionetas"></span>
               </p>
             </div>
 
             <!-- Botón de Continuar -->
-            <button id="continuar-con-entrada-camionetas">Continuar</button>
+            <button id="continuar-con-entrada-camionetas">CONTINUAR</button>
           </div>
         </div>
       </div>
@@ -913,19 +911,16 @@
             <label class="marca" for="marca-camiones" style="display: none">Marca:</label>
             <select id="marca-camiones">
               <option value="">Selecciona una marca</option>
-              <option value="chevrolet">Chevrolet</option>
-              <option value="hunday">Hyundai</option>
-              <option value="toyota">Toyota</option>
+              <option value="BYD">Byd</option>
               <option value="Changan">Changan</option>
-              <option value="skoda">Skoda</option>
-              <option value="dongfeng">DongFeng</option>
-              <option value="foton">Foton</option>
-              <option value="SINOTRUK">Sinotruk</option>
-              <option value="Mazda">Mazda</option>
-              <option value="NISSAN">Nissan</option>
+              <option value="chevrolet">Chevrolet</option>
               <option value="CITROEN">Citröen</option>
               <option value="DFSK">Dfsk</option>
+              <option value="foton">Foton</option>
+              <option value="hyundai">Hyundai</option>
               <option value="JAC MOTORS">Jac Motors</option>
+              <option value="SINOTRUK">Sinotruk</option>
+              <option value="toyota">Toyota</option>
             </select>
 
             <label class="modelo" for="modelo-camiones" style="display: none">Modelo:</label>
@@ -935,7 +930,7 @@
 
             <!-- Botón de Continuar -->
             <button class="continuar" id="continuar-camiones" style="display: none">
-              Continuar
+              CONTINUAR
             </button>
           </div>
 
@@ -1072,17 +1067,17 @@
             </select>
 
             <div>
-              <p class="precio_mensual" style=" font-size: 20px;">
-                Precio Mensual: $ <span id="resultadoPrecio-camiones"></span>
+              <p class="precio_mensual" style=" font-size: 15px;">
+                Precio mensual: $ <span id="resultadoPrecio-camiones"></span>
               </p>
-              <p class="inscripcion" style=" font-size: 20px;">
+              <p class="inscripcion" style=" font-size: 15px;">
                 Inscripción: $
                 <span id="resultadoInscripcion-camiones"></span>
               </p>
             </div>
 
             <!-- Botón de Continuar -->
-            <button id="continuar-con-entrada-camiones">Continuar</button>
+            <button id="continuar-con-entrada-camiones">CONTINUAR</button>
           </div>
         </div>
       </div>
@@ -1234,25 +1229,24 @@
             Imbabura: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
             Esmeraldas: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
             Carchi: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
-            SantoDomingo: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
+            Santo_Domingo: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
             Cotopaxi: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
             Tungurahua: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
             Napo: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
-            Sucumbios: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
+            Sucumbíos: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
             Orellana: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
             Pastaza: [{ nombre: "Quito Guajalo (Av. Pedro Vicente Maldonado S28-32, entre Calle Borbom, Río Zabaleta )" }],
 
-            Manabi: [
-              { nombre: "Manta 1" },
-              { nombre: "Manta 2" },
-              { nombre: "Manta 3" },
-              { nombre: "Portoviejo" },
+            Manabí: [
+              { nombre: "Manta 1, Calle 12 y Av. 14 a una cuadra más abajo del Mercado" },
+              { nombre: "Manta 2, Av. 4 de Noviembre, frente al Paseo Shopping" },
+              { nombre: "Portoviejo, Av. del Ejército y Av. América" },
             ],
-            El_Oro: [{ nombre: "Machala" }],
+            Azuay: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
             Guayas: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
             Santa_Elena: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
-            Los_Rios: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
-            Bolivar: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
+            Los_Ríos: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
+            Bolívar: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
             Chimborazo: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
             Cañar: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
             Morona_Santiago: [{ nombre: "Guayaquil Norte (Av. Guillermo Pareja Rolando en la Cdla. Vernaza Norte, Mz 20  Solar 11)" }],
@@ -1407,7 +1401,7 @@
                     const modelosFiltrados = modelos[
                       marcaSeleccionada
                     ].filter((modelo) =>
-                      ["camion", "furgoneta"].includes(modelo.tipo)
+                      ["camion", "furgoneta", "van"].includes(modelo.tipo)
                     );
                     modelosFiltrados.forEach((modelo) => {
                       const option = document.createElement("option");
@@ -2131,202 +2125,256 @@ document.getElementById("cuota-F").value = `    $${monthlyPrice}`;
             document.getElementById("popup").style.display = "none";
           };
 
-          //-----------DESCARGAR PDF
-          // ...existing code...
-          document
-            .getElementById("btn-quote")
-            .addEventListener("click", function () {
-              console.log("SE DIO CLICK PARA LA DESCARGA");
-              const { jsPDF } = window.jspdf;
-              const pdf = new jsPDF();
+         //-----------DESCARGAR PDF
+// ...existing code...
+document
+  .getElementById("btn-quote")
+  .addEventListener("click", function () {
+    console.log("SE DIO CLICK PARA LA DESCARGA");
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF();
 
-              // Configuración del encabezado con barra negra
-              pdf.setFillColor(0, 0, 0); // Color negro
-              pdf.rect(0, 0, pdf.internal.pageSize.getWidth(), 30, "F");
+    //  Remove the black bar header
 
-              // Añadir logotipo en la esquina izquierda del encabezado
-              const logoUrl =
-                "https://finanmotors.com/wp-content/uploads/2021/12/Logotipo-Finanmotors.png";
-              pdf.addImage(logoUrl, "PNG", 5, 5, 66, 20);
+    // Añadir logotipo centrado en el encabezado
+    const logoUrl =
+      "https://finanmotors.com/wp-content/uploads/2025/04/Logo-aplique-blanco_Mesa-de-trabajo-1.png";
+    const logoWidth = 100; // Adjust as needed
+    const logoHeight = 25; // Adjust as needed
+    const logoX = pdf.internal.pageSize.getWidth() / 2 - logoWidth / 2; // Center horizontally
+    const logoY = 10; // Adjust vertical position as needed
+    pdf.addImage(logoUrl, "PNG", logoX, logoY, logoWidth, logoHeight);
 
-              // Título centrado en negritas antes de logoImg
-              pdf.setFontSize(16);
-              pdf.setFont("helvetica", "bold");
-              pdf.text(
-                "PROFORMA VEHICULAR FINANMOTORS S.A",
-                pdf.internal.pageSize.getWidth() / 2,
-                50,
-                { align: "center" }
-              );
+    // Título "PROFORMA VEHICULAR" centrado y con Montserrat Black
+    pdf.setFont("helvetica", "bold"); 
+    pdf.setFontSize(18);
+    pdf.setTextColor(34, 35, 41);
+    pdf.text(
+      "PROFORMA VEHICULAR",
+      pdf.internal.pageSize.getWidth() / 2,
+      logoY + logoHeight + 10 + 10, // Position below the logo
+      { align: "center" }
+    );
 
-              // Dos saltos de línea antes de logoImg
-              const logoImg = document.getElementById("auto-sin-entrada-pdf");
-              if (logoImg) {
-                const imgData = logoImg.src;
-                pdf.addImage(
-                  imgData,
-                  "PNG",
-                  pdf.internal.pageSize.getWidth() / 2 - 30,
-                  70,
-                  60,
-                  40
-                );
-              }
+    // Dos saltos de línea antes de logoImg
+    const logoImg = document.getElementById("auto-sin-entrada-pdf");
+    let imageY = logoY + logoHeight + 20 + 20; // Adjust vertical spacing
 
-              // Espacio adicional debajo de logoImg antes de las columnas
-              let startY = 130;
+    if (logoImg) {
+    const imgData = logoImg.src;
+    const imgWidth = 100;  // Adjust as needed
+    const imgHeight = 50; // Adjust as needed
+    const imgX = pdf.internal.pageSize.getWidth() / 2 - imgWidth / 2;
 
-              // Información de usuario (columna izquierda)
-              const nombre = document.getElementById("nombre").value || "";
-              const correo = document.getElementById("correo").value || "";
-              const provincia =
-                document.getElementById("provincia").value || "";
-              const cedula = document.getElementById("cedula").value || "";
-              const telefono =
-                document.getElementById("telefono").value || "";
-              const primeroRenovacion =
-                document.getElementById("primero-renovacion").value || "";
-              const agencia = document.getElementById("agencia").value || "";
-              const ciudad = document.getElementById("ciudad").value || "";
+      pdf.addImage(
+        imgData,
+        "PNG",
+        imgX,
+        imageY,
+        imgWidth,
+        imgHeight
+    );
+       imageY += imgHeight + 10; // Update for next element
+    } else {
+        imageY += 20; // If no image, add spacing anyway
+    }
 
-              // Ajuste de posición para columnas
-              let leftColumnX = 10;
-              let rightColumnX = 120;
+   // Espacio adicional debajo de logoImg antes de las columnas
+    let startY = imageY + 20;
 
-              pdf.setFontSize(12);
-              pdf.setFont("helvetica", "bold");
-              pdf.text("Información del Usuario", leftColumnX, startY - 10);
-              pdf.setFont("helvetica", "normal");
-              pdf.text(`Nombre: ${nombre}`, leftColumnX, startY);
-              pdf.text(`Correo: ${correo}`, leftColumnX, startY + 10);
-              pdf.text(`Provincia: ${provincia}`, leftColumnX, startY + 20);
-              pdf.text(`Cédula: ${cedula}`, leftColumnX, startY + 30);
-              pdf.text(`Teléfono: ${telefono}`, leftColumnX, startY + 40);
-              pdf.text(
-                `Primero/Renovación: ${primeroRenovacion}`,
-                leftColumnX,
-                startY + 50
-              );
-              pdf.text(`Agencia: ${agencia}`, leftColumnX, startY + 60);
-              pdf.text(`Ciudad: ${ciudad}`, leftColumnX, startY + 70);
+    // Información de usuario (columna izquierda)
+    const nombre = document.getElementById("nombre").value || ""; 
+              const correo = document.getElementById("correo").value || ""; 
+              const provincia = 
+                document.getElementById("provincia").value || ""; 
+              const cedula = document.getElementById("cedula").value || ""; 
+              const telefono = 
+                document.getElementById("telefono").value || ""; 
+              const primeroRenovacion = 
+                document.getElementById("primero-renovacion").value || ""; 
+              const ciudad = document.getElementById("ciudad").value || ""; 
+              const agencia = document.getElementById("agencia").value || ""; 
+              
 
-              // Información de la cotización (columna derecha)
-              const precioVehiculo =
-                document.getElementById("precio-vehiculo-pdf").value || "";
 
-              const meses = document.getElementById("meses-F").value || "";
+    // Ajuste de posición para columnas
+    let leftColumnX = 25;
+    let rightColumnX = 120;
+    let lineSpacing = 8; // Adjust for spacing between lines
+    let rectHeight = lineSpacing + 4;
+    let rectWidth = 95;
 
-              const porcentaje =
-                document.getElementById("porcentaje-F").value || "";
 
-              const tasa = document.getElementById("tasa-F").value || "";
-              const cuota = document.getElementById("cuota-F").value || "";
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(109, 109, 109); 
+    pdf.text("INFORMACIÓN DEL USUARIO", leftColumnX, startY - 12);
+    pdf.setTextColor(164, 164, 164); 
 
-              const montoEstimado =
-                document.getElementById("monto-estimado-F").value || "";
 
-              // Obtener marca y modelo
-              const marca =
-                document.getElementById("marca").value ||
-                document.getElementById("marca-suvs").value ||
-                document.getElementById("marca-camionetas").value ||
-                document.getElementById("marca-camiones").value ||
-                "";
 
-              const modelo =
-                document.getElementById("modelo").value ||
-                document.getElementById("modelo-suvs").value ||
-                document.getElementById("modelo-camionetas").value ||
-                document.getElementById("modelo-camiones").value ||
-                "";
+    let userStartY = startY + 8;
+    
+    
+    pdf.text(`Nombre: ${nombre}`, leftColumnX, startY); 
+              pdf.text(`Correo: ${correo}`, leftColumnX, startY + 8); 
+              pdf.text(`Provincia: ${provincia}`, leftColumnX, startY + 16); 
+              pdf.text(`Cédula: ${cedula}`, leftColumnX, startY + 24); 
+              pdf.text(`Teléfono: ${telefono}`, leftColumnX, startY + 32); 
+              pdf.text( 
+                `Primero/Renovación: ${primeroRenovacion}`, 
+                leftColumnX, 
+                startY + 40 
+              ); 
+              
+              pdf.text(`Ciudad: ${ciudad}`, leftColumnX, startY + 48);
+              pdf.text(`Agencia: ${agencia}`, leftColumnX, startY + 56); 
 
-              pdf.setFont("helvetica", "bold");
-              pdf.text(
-                "Información de Cotización",
-                rightColumnX,
-                startY - 10
-              );
-              pdf.setFont("helvetica", "normal");
-              pdf.text(
-                `Precio Estimado del Vehículo: $ ${precioVehiculo}`,
-                rightColumnX,
-                startY
-              );
-              pdf.text(`Marca: ${marca}`, rightColumnX, startY + 10);
-              pdf.text(`Modelo: ${modelo}`, rightColumnX, startY + 20);
-              pdf.text(`Meses: ${meses}`, rightColumnX, startY + 30);
-              pdf.text(
-                `Monto: $ ${montoEstimado}`,
-                rightColumnX,
-                startY + 40
-              );
-              pdf.text(
-                `Porcentaje de Entrada: ${porcentaje} %`,
-                rightColumnX,
-                startY + 50
-              );
-              pdf.text(
-                `Tasa Administrativa: $ ${tasa}`,
-                rightColumnX,
-                startY + 60
-              );
-              pdf.text(`Cuota Fija: $ ${cuota}`, rightColumnX, startY + 70);
 
-              // Agregar la frase antes del pie de página
-              pdf.setTextColor(0, 0, 0);
-              pdf.setFontSize(10);
-              pdf.setFont("helvetica", "italic");
-              pdf.text(
-                "Recuerde que solo es una aproximación de los valores para su plan vehicular con nuestra agencia",
-                pdf.internal.pageSize.getWidth() / 2,
-                pdf.internal.pageSize.getHeight() - 25,
-                { align: "center" }
-              );
+    // Información de la cotización (columna derecha)
+    const precioVehiculo =
+      document.getElementById("precio-vehiculo-pdf").value || "";
 
-              // Pie de página
-              pdf.setFontSize(12);
-              pdf.setFont("helvetica", "bold");
-              pdf.text(
-                "Finanmotors S.A",
-                10,
-                pdf.internal.pageSize.getHeight() - 10
-              );
+    const meses = document.getElementById("meses-F").value || "";
 
-              // Convierte el PDF a base64
-              const pdfBase64 = pdf.output("datauristring").split(",")[1];
+    const porcentaje =
+      document.getElementById("porcentaje-F").value || "";
 
-              // Enviar el PDF al servidor para enviarlo por correo
-              const userData = {
-                pdf: pdfBase64,
-                correo: correo,
-                nombre: nombre,
-              };
+    const tasa = document.getElementById("tasa-F").value || "";
+    const cuota = document.getElementById("cuota-F").value || "";
 
-              fetch("https://finanmotors.com/wp-json/pdf/v1/send", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify(userData),
-              })
-                .then((response) => response.json())
-                .then((data) => {
-                  console.log("Respuesta del servidor:", data);
-                  if (data.success) {
-                    alert("Correo enviado correctamente.");
-                  } else {
-                    alert("Hubo un error al enviar el correo.");
-                  }
-                })
-                .catch((error) => {
-                  console.error("Error:", error);
-                  alert("Hubo un error en la solicitud.");
-                });
+    const montoEstimado =
+      document.getElementById("monto-estimado-F").value || "";
 
-              // Descargar el PDF
-              pdf.save("cotizacion.pdf");
-            });
-          // ...existing code...
+    // Obtener marca y modelo
+    const marca =
+      document.getElementById("marca").value ||
+      document.getElementById("marca-suvs").value ||
+      document.getElementById("marca-camionetas").value ||
+      document.getElementById("marca-camiones").value ||
+      "";
+
+    const modelo =
+      document.getElementById("modelo").value ||
+      document.getElementById("modelo-suvs").value ||
+      document.getElementById("modelo-camionetas").value ||
+      document.getElementById("modelo-camiones").value ||
+      "";
+
+    
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(109, 109, 109);
+    pdf.text("INFORMACIÓN DE COTIZACIÓN", rightColumnX, startY - 12);
+    pdf.setTextColor(164, 164, 164);
+
+    let cotizacionStartY = startY + 8;
+
+
+    // Precio estimado del vehículo
+    pdf.text(`Precio estimado del vehículo: ${precioVehiculo}`, rightColumnX, startY);
+    pdf.text(`Marca: ${marca}`, rightColumnX, startY + 8); 
+              pdf.text(`Modelo: ${modelo}`, rightColumnX, startY + 16); 
+              pdf.text(`Meses: ${meses}`, rightColumnX, startY + 24); 
+              pdf.text( 
+                `Monto:  ${montoEstimado}`, 
+                rightColumnX, 
+                startY + 32 
+              ); 
+              pdf.text( 
+                `Porcentaje de Entrada: ${porcentaje}`, 
+                rightColumnX, 
+                startY + 40 
+              ); 
+              pdf.text( 
+                `Tasa Administrativa:  ${tasa}`, 
+                rightColumnX, 
+                startY + 48 
+              ); 
+              pdf.text(`Cuota Fija:  ${cuota}`, rightColumnX, startY + 64); 
+
+
+    // Agregar la frase antes del pie de página
+    pdf.setTextColor(109, 109, 109); 
+    pdf.setFontSize(9);
+    pdf.setFont("helvetica", "italic");
+    pdf.text(
+      "Los valores mencionados constituyen una estimación aproximada para su plan vehicular",
+      pdf.internal.pageSize.getWidth() / 2,
+      pdf.internal.pageSize.getHeight() - 40,
+      { align: "center" }
+    );
+
+    // Pie de página
+    pdf.setFontSize(9);
+    pdf.setFont("helvetica", "normal");
+    pdf.text(
+      "www.finanmotors.com",
+      pdf.internal.pageSize.getWidth() / 2,
+      pdf.internal.pageSize.getHeight() - 10,
+      { align: "center" }
+    );
+    // Convierte el PDF a base64
+    const pdfBase64 = pdf.output("datauristring").split(",")[1];
+    
+    // Construir objeto con todos los datos de la cotización
+    const userData = {
+      pdf: pdfBase64,
+      correo: correo,
+      nombre: nombre,
+      vehiculo_marca: marca,
+      vehiculo_modelo: modelo,
+      precio_vehiculo: `$${avaluoActual.toLocaleString()}`,
+      tipo_financiacion: "Con Entrada",
+      monto_entrada: document.getElementById("montoSelect").value ? `$${document.getElementById("montoSelect").value}` : 'N/A',
+      porcentaje_entrada: porcentajeGlobal ? `${porcentajeGlobal}%` : 'N/A',
+      cuota_mensual: monthlyPrice ? `$${monthlyPrice}` : 'No calculado',
+      tiempo_financiacion: selectedMonths || 'No especificado',
+      telefono: telefono,
+      provincia: provincia,
+      ciudad: ciudad,
+      cedula: cedula
+    };
+    
+    console.log("Enviando PDF para formulario CON ENTRADA...");
+    console.log("Datos completos a enviar:", userData);
+    
+    fetch("https://finanmotors.com/wp-json/pdf/v1/send", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(userData),
+    })
+      .then((response) => {
+        console.log("Status de respuesta:", response.status);
+        console.log("Headers de respuesta:", response.headers);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        return response.json();
+      })
+      .then((data) => {
+        console.log("Respuesta del servidor:", data);
+        if (data.success) {
+          alert("Correo enviado correctamente.");
+        } else {
+          console.error("Error del servidor:", data.message);
+          alert(`Hubo un error al enviar el correo: ${data.message || 'Error desconocido'}`);
+        }
+      })
+      .catch((error) => {
+        console.error("Error completo:", error);
+        console.error("Mensaje del error:", error.message);
+        alert(`Hubo un error en la solicitud: ${error.message}`);
+      });
+
+    // Descargar el PDF
+    pdf.save("cotizacion.pdf");
+  });
+// ...existing code...
 
           //COTIZAR OTRO VEHICULO REFRESCANDO LA PAGINA
           document
@@ -2340,13 +2388,14 @@ document.getElementById("cuota-F").value = `    $${monthlyPrice}`;
             event.preventDefault();
             console.log("SE DIO CLICK PARA LA DESCARGA");
 
-            let campos = ["nombreSN", "correoSN", "provinciaSN", "cedulaSN", "telefonoSN", "ciudadSN", "terminosSN"];
+            let campos = ["nombreSN", "correoSN", "provinciaSN", "cedulaSN", "telefonoSN", "ciudadSN"];
             let formularioValido = true;
 
             // Restablecer estilos previos
             campos.forEach(campo => {
               let input = document.getElementById(campo);
-              input.style.border = "";
+              console.log(input);
+              input.style.border = "1px";
             });
 
             document.getElementById("mensajeErrorSN")?.remove();
@@ -2375,26 +2424,56 @@ document.getElementById("cuota-F").value = `    $${monthlyPrice}`;
 
             const { jsPDF } = window.jspdf;
             const pdf = new jsPDF();
+            
 
-            // Configuración del encabezado
-            pdf.setFillColor(0, 0, 0);
-            pdf.rect(0, 0, pdf.internal.pageSize.getWidth(), 30, "F");
-            const logoUrl = "https://finanmotors.com/wp-content/uploads/2021/12/Logotipo-Finanmotors.png";
-            pdf.addImage(logoUrl, "PNG", 5, 5, 66, 20);
-            pdf.setFontSize(16);
-            pdf.setFont("helvetica", "bold");
-            pdf.text("PROFORMA VEHICULAR FINANMOTORS S.A", pdf.internal.pageSize.getWidth() / 2, 50, { align: "center" });
+    // Configuración del encabezado
+    const logoUrl =
+      "https://finanmotors.com/wp-content/uploads/2025/04/Logo-aplique-blanco_Mesa-de-trabajo-1.png";
+    const logoWidth = 100; // Adjust as needed
+    const logoHeight = 25; // Adjust as needed
+    const logoX = pdf.internal.pageSize.getWidth() / 2 - logoWidth / 2; // Center horizontally
+    const logoY = 10; // Adjust vertical position as needed
+    pdf.addImage(logoUrl, "PNG", logoX, logoY, logoWidth, logoHeight);
 
-            // Imagen del vehículo
-            const logoImg = document.getElementById("imagen-carroSN");
-            if (logoImg) {
-              pdf.addImage(logoImg.src, "PNG", pdf.internal.pageSize.getWidth() / 2 - 30, 70, 60, 40);
-            }
+    // Título "PROFORMA VEHICULAR" centrado y con Montserrat Black
+    pdf.setFont("helvetica", "bold"); 
+    pdf.setFontSize(18);
+    pdf.setTextColor(34, 35, 41);
+    pdf.text(
+      "PROFORMA VEHICULAR",
+      pdf.internal.pageSize.getWidth() / 2,
+      logoY + logoHeight + 10 + 10, // Position below the logo
+      { align: "center" }
+    );
 
-            let startY = 130;
-            let leftColumnX = 10, rightColumnX = 120;
+    // Dos saltos de línea antes de logoImg
+    const logoImg = document.getElementById("imagen-carroSN");
+    let imageY = logoY + logoHeight + 20 + 20; // Adjust vertical spacing
 
-            // Obtener datos del usuario
+    if (logoImg) {
+    const imgData = logoImg.src;
+    const imgWidth = 100;  // Adjust as needed
+    const imgHeight = 50; // Adjust as needed
+    const imgX = pdf.internal.pageSize.getWidth() / 2 - imgWidth / 2;
+
+      pdf.addImage(
+        imgData,
+        "PNG",
+        imgX,
+        imageY,
+        imgWidth,
+        imgHeight
+    );
+       imageY += imgHeight + 10; // Update for next element
+    } else {
+        imageY += 20; // If no image, add spacing anyway
+    }
+
+   // Espacio adicional debajo de logoImg antes de las columnas
+    let startY = imageY + 20;
+
+
+    // Obtener datos del usuario
             const nombre = document.getElementById("nombreSN").value || "";
             const correo = document.getElementById("correoSN").value || "";
             const provincia = document.getElementById("provinciaSN").value || "";
@@ -2403,55 +2482,127 @@ document.getElementById("cuota-F").value = `    $${monthlyPrice}`;
             const agencia = document.getElementById("agenciaSN").value || "";
             const ciudad = document.getElementById("ciudadSN").value || "";
             const primeroRenovacion = document.getElementById("primero-renovacionSN").value || "";
+            
+    // Ajuste de posición para columnas
+    let leftColumnX = 25;
+    let rightColumnX = 120;
+    let lineSpacing = 8; // Adjust for spacing between lines
+    let rectHeight = lineSpacing + 4;
+    let rectWidth = 95;
 
-            pdf.setFontSize(12);
-            pdf.setFont("helvetica", "bold");
-            pdf.text("Información del Usuario", leftColumnX, startY - 10);
-            pdf.setFont("helvetica", "normal");
-            pdf.text(`Nombre: ${nombre}`, leftColumnX, startY);
-            pdf.text(`Correo: ${correo}`, leftColumnX, startY + 10);
-            pdf.text(`Provincia: ${provincia}`, leftColumnX, startY + 20);
-            pdf.text(`Cédula: ${cedula}`, leftColumnX, startY + 30);
-            pdf.text(`Teléfono: ${telefono}`, leftColumnX, startY + 40);
-            pdf.text(`Agencia: ${agencia}`, leftColumnX, startY + 50);
-            pdf.text(`Ciudad: ${ciudad}`, leftColumnX, startY + 60);
-            pdf.text(`Primero/Renovación: ${primeroRenovacion}`, leftColumnX, startY + 70);
 
-            // Información de cotización
-            const precioVehiculo = document.getElementById("precio-vehiculo-popSN").value || "";
-            const marca = document.querySelector("[id^=marca]:checked")?.value || "";
-            const modelo = document.querySelector("[id^=modelo]:checked")?.value || "";
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(109, 109, 109); 
+    pdf.text("INFORMACIÓN DEL USUARIO", leftColumnX, startY - 12);
+    pdf.setTextColor(164, 164, 164); 
 
-            pdf.setFont("helvetica", "bold");
-            pdf.text("Información de Cotización", rightColumnX, startY - 10);
-            pdf.setFont("helvetica", "normal");
-            pdf.text(`Precio Estimado: ${precioVehiculo}`, rightColumnX, startY);
-            pdf.text(`Marca: ${marca}`, rightColumnX, startY + 10);
-            pdf.text(`Modelo: ${modelo}`, rightColumnX, startY + 20);
+    let userStartY = startY + 8;
 
-            pdf.setFontSize(10);
-            pdf.setFont("helvetica", "italic");
-            pdf.text("Solo es una aproximación de valores para su plan vehicular", pdf.internal.pageSize.getWidth() / 2, pdf.internal.pageSize.getHeight() - 25, { align: "center" });
+    pdf.text(`Nombre: ${nombre}`, leftColumnX, startY);
+    pdf.text(`Correo: ${correo}`, leftColumnX, startY + 8);
+    pdf.text(`Provincia: ${provincia}`, leftColumnX, startY + 16);
+    pdf.text(`Cédula: ${cedula}`, leftColumnX, startY + 24);
+    pdf.text(`Teléfono: ${telefono}`, leftColumnX, startY + 32);
+    pdf.text(`Agencia: ${agencia}`, leftColumnX, startY + 40);
+    pdf.text(`Ciudad: ${ciudad}`, leftColumnX, startY + 48);
+    pdf.text(`Primero/Renovación: ${primeroRenovacion}`, leftColumnX, startY + 56);    // Información de cotización
+    const precioVehiculo = document.getElementById("precio-vehiculo-popSN").value || "";
+    
+    // Obtener marca y modelo seleccionados correctamente
+    const marcaSeleccionada = document.getElementById("marca").value || 
+                             document.getElementById("marca-suvs").value || 
+                             document.getElementById("marca-camionetas").value || 
+                             document.getElementById("marca-camiones").value || "";
+    
+    const modeloSeleccionado = document.getElementById("modelo").value || 
+                              document.getElementById("modelo-suvs").value || 
+                              document.getElementById("modelo-camionetas").value || 
+                              document.getElementById("modelo-camiones").value || "";
 
-            pdf.setFontSize(12);
-            pdf.setFont("helvetica", "bold");
-            pdf.text("Finanmotors S.A", 10, pdf.internal.pageSize.getHeight() - 10);
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(109, 109, 109);
+    pdf.text("INFORMACIÓN DE COTIZACIÓN", rightColumnX, startY - 12);
+    pdf.setTextColor(164, 164, 164);
+    
+    // Precio estimado del vehículo
+    pdf.text(`Precio Estimado: ${precioVehiculo}`, rightColumnX, startY);
+    pdf.text(`Marca: ${marcaSeleccionada}`, rightColumnX, startY + 8);
+    pdf.text(`Modelo: ${modeloSeleccionado}`, rightColumnX, startY + 16);
+    pdf.text(`Tipo: Sin Entrada`, rightColumnX, startY + 24);
 
-            // Convertir PDF a base64 y enviarlo
+    // Agregar la frase antes del pie de página
+    pdf.setTextColor(109, 109, 109); 
+    pdf.setFontSize(9);
+    pdf.setFont("helvetica", "italic");
+    pdf.text(
+      "Los valores mencionados constituyen una estimación aproximada para su plan vehicular",
+      pdf.internal.pageSize.getWidth() / 2,
+      pdf.internal.pageSize.getHeight() - 40,
+      { align: "center" }
+    );
+
+    // Pie de página
+    pdf.setFontSize(9);
+    pdf.setFont("helvetica", "normal");
+    pdf.text(
+      "www.finanmotors.com",
+      pdf.internal.pageSize.getWidth() / 2,
+      pdf.internal.pageSize.getHeight() - 10,
+      { align: "center" }
+    );            // Convertir PDF a base64 y enviarlo
             const pdfBase64 = pdf.output("datauristring").split(",")[1];
-            fetch("https://finanmotors.com/wp-json/pdf/v1/send", {
+            
+            // Construir objeto con todos los datos de la cotización SIN ENTRADA
+            const userData = {
+              pdf: pdfBase64,
+              correo: correo,
+              nombre: nombre,
+              vehiculo_marca: marcaSeleccionada,
+              vehiculo_modelo: modeloSeleccionado,
+              precio_vehiculo: precioVehiculo,
+              tipo_financiacion: "Sin Entrada",
+              monto_entrada: "N/A",
+              porcentaje_entrada: "N/A",
+              cuota_mensual: "A definir con asesor",
+              tiempo_financiacion: "A definir con asesor",
+              telefono: telefono,
+              provincia: provincia,
+              ciudad: ciudad,
+              cedula: cedula
+            };
+            
+            console.log("Enviando PDF para formulario SIN ENTRADA...");
+            console.log("Datos completos a enviar:", userData);
+              fetch("https://finanmotors.com/wp-json/pdf/v1/send", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ pdf: pdfBase64, correo: correo, nombre: nombre })
+              body: JSON.stringify(userData)
             })
-              .then(response => response.json())
-              .then(data => {
-                if (data.success) alert("Correo enviado correctamente.");
-                else alert("Hubo un error al enviar el correo.");
+              .then((response) => {
+                console.log("Status de respuesta (SN):", response.status);
+                console.log("Headers de respuesta (SN):", response.headers);
+                
+                if (!response.ok) {
+                  throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                return response.json();
               })
-              .catch(error => {
-                console.error("Error:", error);
-                alert("Hubo un error en la solicitud.");
+              .then((data) => {
+                console.log("Respuesta del servidor (SN):", data);
+                if (data.success) {
+                  alert("Correo enviado correctamente.");
+                } else {
+                  console.error("Error del servidor (SN):", data.message);
+                  alert(`Hubo un error al enviar el correo: ${data.message || 'Error desconocido'}`);
+                }
+              })
+              .catch((error) => {
+                console.error("Error completo (SN):", error);
+                console.error("Mensaje del error (SN):", error.message);
+                alert(`Hubo un error en la solicitud: ${error.message}`);
               });
 
             // Descargar el PDF
